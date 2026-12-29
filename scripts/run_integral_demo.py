@@ -20,7 +20,7 @@ from app.vision.runner import DetectionBackendClient, TelemetryPoint, VisionPipe
 class SimulatedAerialVehicle:
     """Vehículo simulado en memoria compatible con DroneService y TelemetriaVuelo."""
 
-    def __init__(self, home_lat: float = 20.70428, home_lon: float = -100.44358) -> None:
+    def __init__(self, home_lat: float = 20.705145, home_lon: float = -100.444093) -> None:
         self.home_lat = home_lat
         self.home_lon = home_lon
         self.last_heartbeat = 0.1

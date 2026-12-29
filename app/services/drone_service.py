@@ -3,10 +3,12 @@ import collections
 import collections.abc
 import logging
 import math
+import os
 import time
 
 from app.core.normative import validate_altitude
 from app.services.geofence_service import GeofenceSpec, validate_point_against_specs
+from app.services.sim_vehicle import SimulatedVehicle, _SimMode
 
 collections.MutableMapping = collections.abc.MutableMapping
 collections.Mapping = collections.abc.Mapping
@@ -47,6 +49,17 @@ def _require_dronekit():
 # enviamos ambos comandos para cubrir firmware antiguo y nuevo.
 _COPTER_MODES = {"GUIDED": 4, "LOITER": 5, "RTL": 6, "LAND": 9, "BRAKE": 17}
 
+# TODO PRUEBAS — REVERTIR antes de producción: sin vehículo real enlazado,
+# `ensure_connected`/`connect` instalan un SimulatedVehicle para recorrer
+# misiones y emitir telemetría de mentira (equivalente backend del flag
+# SIMULATE_DRONE_CONNECTED del frontend). Desactivar exportando
+# DRONES_SIMULATE_VEHICLE=false; los tests lo fuerzan en conftest.py.
+SIMULATE_VEHICLE = os.getenv("DRONES_SIMULATE_VEHICLE", "true").strip().lower() not in (
+    "0",
+    "false",
+    "no",
+)
+
 
 class _Waypoint:
     """Waypoint mínimo compatible con goto_waypoint (latitud/longitud/altitud_metros)."""
@@ -81,9 +94,13 @@ class DroneService:
         self.active_geofences = list(geofences)
 
     def ensure_connected(self):
-        _require_dronekit()
         if self.vehicle is None:
-            raise RuntimeError("Dron no conectado")
+            if SIMULATE_VEHICLE:
+                logger.info("Modo pruebas: activando vehículo simulado (sin dron real)")
+                self.vehicle = SimulatedVehicle()
+            else:
+                _require_dronekit()
+                raise RuntimeError("Dron no conectado")
         heartbeat = self.vehicle.last_heartbeat
         if heartbeat is None or not math.isfinite(heartbeat) or heartbeat > 5:
             raise SignalLossError("Telemetría del dron ausente o desactualizada (pérdida de señal)")
@@ -125,7 +142,6 @@ class DroneService:
             self.sleep(self.poll_interval)
 
     def connect(self, connection_string: str = "127.0.0.1:14550") -> bool:
-        _require_dronekit()
         if self.vehicle:
             try:
                 self.ensure_connected()
@@ -135,15 +151,29 @@ class DroneService:
                 # liberarlo para poder reconectar; si no, el objeto obsoleto
                 # bloquea cualquier intento posterior de conexión.
                 self.close()
-        try:
-            self.vehicle = dronekit_connect(connection_string, wait_ready=True, timeout=30, heartbeat_timeout=15)
+        if _DRONEKIT_AVAILABLE:
+            try:
+                # En modo pruebas el intento real es breve: si no hay SITL
+                # escuchando, el fallback simulado no debe esperar 30 s.
+                timeout = 5 if SIMULATE_VEHICLE else 30
+                self.vehicle = dronekit_connect(
+                    connection_string, wait_ready=True, timeout=timeout, heartbeat_timeout=15
+                )
+                return True
+            except Exception:
+                logger.exception("No se pudo conectar al dron")
+        if SIMULATE_VEHICLE:
+            logger.warning("Sin enlace MAVLink: conectando vehículo simulado (modo pruebas)")
+            self.vehicle = SimulatedVehicle()
             return True
-        except Exception:
-            logger.exception("No se pudo conectar al dron")
-            return False
+        if not _DRONEKIT_AVAILABLE:
+            _require_dronekit()
+        return False
 
     def _set_mode(self, name: str) -> None:
-        self.vehicle.mode = VehicleMode(name)
+        # Sin dronekit instalado (modo pruebas puro) se usa el modo simple
+        # del simulador; ambos exponen `.name`, que es lo único que se lee.
+        self.vehicle.mode = (VehicleMode if _DRONEKIT_AVAILABLE else _SimMode)(name)
         master = getattr(self.vehicle, "_master", None)
         custom_mode = _COPTER_MODES.get(name)
         if master is not None and custom_mode is not None:

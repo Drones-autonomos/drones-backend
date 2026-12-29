@@ -107,16 +107,17 @@ class ChargingBaseService:
     def __init__(
         self,
         *,
-        home_lat: float = 20.70428,
-        home_lon: float = -100.44358,
+        home_lat: float = 20.705145,
+        home_lon: float = -100.444093,
         dock_radius_m: float = 3.0,
         stations: tuple[dict, ...] = DEFAULT_STATIONS,
+        default_station_id: str = "helipuerto_sur",
     ) -> None:
         self._lock = RLock()
         self.home_lat = home_lat
         self.home_lon = home_lon
         self.dock_radius_m = dock_radius_m
-        self.default_station_id = stations[0]["station_id"]
+        self.default_station_id = default_station_id
         self._stations: dict[str, _StationState] = {}
         for cfg in stations:
             self._stations[cfg["station_id"]] = _StationState(
