@@ -17,7 +17,7 @@ import math
 import os
 import time
 from collections import deque
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import cv2
@@ -192,13 +192,15 @@ def render(client, source: str, tel: dict, mission: dict | None, geofences: list
 
     if tiles_ok == 0:  # sin red → mundo procedural
         draw_world(frame, cx_m, cy_m, w / span, w, h)
-        px_at = lambda la, lo: (
-            int(w / 2 + ((lo - HOME[1]) * M_LON - cx_m) * (w / span)),
-            int(h / 2 - ((la - HOME[0]) * M_LAT - cy_m) * (w / span)),
-        )
+        def px_at(la, lo):
+            return (
+                    int(w / 2 + ((lo - HOME[1]) * M_LON - cx_m) * (w / span)),
+                    int(h / 2 - ((la - HOME[0]) * M_LAT - cy_m) * (w / span)),
+                )
         scale_mpp = span / w
     else:
-        px_at = lambda la, lo: wpx(la, lo, cx, cy, zoom, w, h)
+        def px_at(la, lo):
+            return wpx(la, lo, cx, cy, zoom, w, h)
         scale_mpp = mpp
 
     # Rastro del vuelo
@@ -238,8 +240,10 @@ def render(client, source: str, tel: dict, mission: dict | None, geofences: list
         tl = px_at(z["lat_max"], z["lon_min"])  # esquina sup. izq (norte-oeste)
         br = px_at(z["lat_min"], z["lon_max"])  # esquina inf. der (sur-este)
         tr, bl = (br[0], tl[1]), (tl[0], br[1])
-        _dashed_seg(tl, tr); _dashed_seg(tr, br)
-        _dashed_seg(br, bl); _dashed_seg(bl, tl)
+        _dashed_seg(tl, tr)
+        _dashed_seg(tr, br)
+        _dashed_seg(br, bl)
+        _dashed_seg(bl, tl)
         cv2.putText(frame, f"X {z.get('nombre','')}",
                     (tl[0] + 4, tl[1] - 5), cv2.FONT_HERSHEY_SIMPLEX,
                     0.4, RED_NOFLY, 1, cv2.LINE_AA)
@@ -261,7 +265,7 @@ def render(client, source: str, tel: dict, mission: dict | None, geofences: list
     if wps:
         route_pts = [px_at(*HOME)] + [px_at(w.get("latitud", 0), w.get("longitud", 0))
                                       for w in wps] + [px_at(*HOME)]
-        for a, b in zip(route_pts, route_pts[1:]):
+        for a, b in zip(route_pts, route_pts[1:], strict=False):
             # segmento punteado manual (cv2 no tiene dash nativo)
             dist = math.hypot(b[0] - a[0], b[1] - a[1])
             steps = max(1, int(dist // 14))
@@ -327,7 +331,7 @@ def render(client, source: str, tel: dict, mission: dict | None, geofences: list
     armed = bool(tel.get("armado"))
     spd = tel.get("velocidad_tierra_ms") or 0.0
     bat = tel.get("bateria_porcentaje") or 0
-    ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S") + "Z"
+    ts = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%S") + "Z"
     cv2.rectangle(frame, (0, 0), (w, 30), (15, 15, 15), -1)
     cv2.putText(frame, f"UAV SIM CAM | {mode} {'ARMED' if armed else 'DISARMED'} | BAT {bat:.0f}%",
                 (10, 20), cv2.FONT_HERSHEY_SIMPLEX, 0.5, WHITE, 1, cv2.LINE_AA)

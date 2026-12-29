@@ -17,7 +17,7 @@ from sqlalchemy import update
 from app.core.normative import get_normative_config, update_normative_config
 from app.models.audit import Auditoria
 from app.models.setting import AjustesOperativos
-from app.models.user import Rol, Usuario
+from app.models.user import Rol
 
 
 @pytest.fixture(autouse=True)

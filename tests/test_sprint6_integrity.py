@@ -1,8 +1,9 @@
 import pytest
 from fastapi import status
+
 from app.models.flight_log import BitacoraVuelo
-from app.models.audit import Auditoria
 from app.models.geofence import ZonaExclusion
+
 
 def test_bitacora_and_audit_are_immutable(db):
     log = BitacoraVuelo(estado_final="COMPLETADO", duracion_segundos=120)
