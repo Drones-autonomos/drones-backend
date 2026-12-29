@@ -31,8 +31,8 @@ ZONAS_INTERFERENCIA = [
     (20.701567, -100.442614, 33.0),  # zona sur "?"
 ]
 
-# 1) Traslado inicial HOME → Base 1 reconociendo explanadas interiores del este
-#    sin acercarse a Carretera a Juriquilla.
+# 1) Traslado inicial Base 2 (base de carga) → Base 1 reconociendo explanadas
+#    interiores del este sin acercarse a Carretera a Juriquilla.
 RUTA_TRASLADO = [
     (20.704086, -100.443178),
     (20.703742, -100.442974),
@@ -191,7 +191,7 @@ def validar_ruta(margen_m: float = 8.0, *, nombre_ruta: str = "clasica") -> tupl
     if nombre_ruta not in RUTAS_BARRIDO:
         raise ValueError(f"Ruta desconocida: {nombre_ruta}. Opciones: {', '.join(RUTAS_BARRIDO)}")
     ruta: list[tuple[float, float]] = [
-        HOME_COORDS,
+        BASE_2_COORDS,
         *RUTA_TRASLADO,
         BASE_1_COORDS,
         *[(p[0], p[1]) for p in RUTAS_BARRIDO[nombre_ruta]],
@@ -257,7 +257,7 @@ def get_patrol_presets() -> list[dict]:
                 "route_length_m": round(longitud_m, 1),
                 "clearance_m": round(clareo_m, 1),
                 "bases": PATROL_BASES,
-                "home": [HOME_COORDS[0], HOME_COORDS[1]],
+                "home": [BASE_2_COORDS[0], BASE_2_COORDS[1]],
             }
         )
     return presets

@@ -18,6 +18,8 @@ from unittest.mock import patch
 os.environ["SECRET_KEY"] = secrets.token_hex(32)
 os.environ["DATABASE_URL"] = "sqlite:///:memory:"
 os.environ["MISSION_SCHEDULER_ENABLED"] = "false"
+# Los tests ejercitan el comportamiento real sin dron (503 "Dron no conectado").
+os.environ["DRONES_SIMULATE_VEHICLE"] = "false"
 
 import pytest
 from fastapi.testclient import TestClient

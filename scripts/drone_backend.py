@@ -28,7 +28,6 @@ from app.core.patrol_routes import (  # noqa: E402
     BASE_1_COORDS,
     BASE_2_COORDS,
     EARTH_RADIUS_M,
-    HOME_COORDS,
     RUTA_BARRIDO,  # noqa: F401
     RUTA_REGRESO,
     RUTA_TRASLADO,
@@ -174,8 +173,8 @@ def run_flight(
             0,
             0,
             0,
-            HOME_COORDS[0],
-            HOME_COORDS[1],
+            BASE_2_COORDS[0],
+            BASE_2_COORDS[1],
             1900,
         )
         time.sleep(2)
