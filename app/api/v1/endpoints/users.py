@@ -27,12 +27,7 @@ def _count_active_admins(db: Session) -> int:
 
 
 def _is_last_active_admin(db: Session, target: Usuario) -> bool:
-    return (
-        target.rol is not None
-        and target.rol.nombre == "ADMIN"
-        and target.activo
-        and _count_active_admins(db) <= 1
-    )
+    return target.rol is not None and target.rol.nombre == "ADMIN" and target.activo and _count_active_admins(db) <= 1
 
 
 @router.get(

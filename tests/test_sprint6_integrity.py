@@ -22,6 +22,7 @@ def test_bitacora_and_audit_are_immutable(db):
         db.commit()
     db.rollback()
 
+
 def test_mission_rejected_when_crossing_geofence(client, admin_token, db):
     headers = {"Authorization": f"Bearer {admin_token}"}
     # 1. Crear zona de exclusión rectangular (modelo legacy sin endpoint REST)
@@ -45,9 +46,9 @@ def test_mission_rejected_when_crossing_geofence(client, admin_token, db):
             "peso_dron_kg": 2.0,
             "waypoints": [
                 {"orden_waypoint": 1, "latitud": 20.57, "longitud": -100.39, "altitud_metros": 30.0},
-                {"orden_waypoint": 2, "latitud": 20.61, "longitud": -100.39, "altitud_metros": 30.0}
-            ]
+                {"orden_waypoint": 2, "latitud": 20.61, "longitud": -100.39, "altitud_metros": 30.0},
+            ],
         },
-        headers=headers
+        headers=headers,
     )
     assert res.status_code == status.HTTP_400_BAD_REQUEST

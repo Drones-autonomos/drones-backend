@@ -72,13 +72,8 @@ def verify_flight_log_integrity(db: Session, log_id: int) -> dict | None:
     if entry is None:
         return None
 
-    previous = (
-        db.query(BitacoraVuelo)
-        .filter(BitacoraVuelo.id < entry.id)
-        .order_by(BitacoraVuelo.id.desc())
-        .first()
-    )
-    expected_prev_hash = (previous.hash_sha256 if previous and previous.hash_sha256 else GENESIS_HASH)
+    previous = db.query(BitacoraVuelo).filter(BitacoraVuelo.id < entry.id).order_by(BitacoraVuelo.id.desc()).first()
+    expected_prev_hash = previous.hash_sha256 if previous and previous.hash_sha256 else GENESIS_HASH
     actual_prev_hash = entry.prev_hash or GENESIS_HASH
 
     recomputed = compute_flight_log_hash(

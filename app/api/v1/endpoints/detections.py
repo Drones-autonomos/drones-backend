@@ -51,9 +51,7 @@ def _validate_ingestion_auth(request: Request, db: Session) -> None:
 def _authorize_frame_viewer(request: Request, token: str | None, db: Session) -> Usuario:
     auth_header = request.headers.get("Authorization", "")
     raw_token = (
-        auth_header.split(" ", 1)[1].strip()
-        if auth_header.lower().startswith("bearer ")
-        else (token or "").strip()
+        auth_header.split(" ", 1)[1].strip() if auth_header.lower().startswith("bearer ") else (token or "").strip()
     )
     if not raw_token:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Autenticación requerida")

@@ -28,10 +28,7 @@ _M_PER_DEG_LAT = 111320.0
 def _distance_m(lat1, lon1, lat2, lon2):
     dlat = math.radians(lat2 - lat1)
     dlon = math.radians(lon2 - lon1)
-    a = (
-        math.sin(dlat / 2) ** 2
-        + math.cos(math.radians(lat1)) * math.cos(math.radians(lat2)) * math.sin(dlon / 2) ** 2
-    )
+    a = math.sin(dlat / 2) ** 2 + math.cos(math.radians(lat1)) * math.cos(math.radians(lat2)) * math.sin(dlon / 2) ** 2
     return 2 * 6371000 * math.asin(math.sqrt(min(1.0, a)))
 
 
@@ -59,13 +56,9 @@ class SimulatedVehicle:
         self._target = None
         self._closed = False
         self.location = SimpleNamespace(
-            global_relative_frame=SimpleNamespace(
-                lat=self._home[0], lon=self._home[1], alt=0.0
-            )
+            global_relative_frame=SimpleNamespace(lat=self._home[0], lon=self._home[1], alt=0.0)
         )
-        self.home_location = SimpleNamespace(
-            lat=self._home[0], lon=self._home[1], alt=0.0
-        )
+        self.home_location = SimpleNamespace(lat=self._home[0], lon=self._home[1], alt=0.0)
         self.mode = _SimMode("STABILIZE")
         self.armed = False
         self.is_armable = True

@@ -72,9 +72,7 @@ def test_video_ws_reflects_paused_when_vehicle_connected(client, guardia_token, 
         monkeypatch.setattr(drone_service, "_paused", False, raising=False)
 
 
-def test_revoked_and_inactive_tokens_blocked_on_websockets_and_media(
-    client, db, guardia_user, guardia_token
-):
+def test_revoked_and_inactive_tokens_blocked_on_websockets_and_media(client, db, guardia_user, guardia_token):
     """Tras logout (TokenRevocado) o baja de usuario, WS y endpoints ?token= rechazan el acceso."""
     video_stream_service.publish_jpeg(b"\xff\xd8\xff\xd9", width=64, height=64)
 

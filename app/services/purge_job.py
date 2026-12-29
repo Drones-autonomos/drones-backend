@@ -41,9 +41,7 @@ def purge_expired_recordings(db: Session | None = None) -> int:
 
         session.commit()
         if purgadas_count > 0:
-            logger.info(
-                f"Purga normativa completada: {purgadas_count} archivos eliminados conservando sello SHA-256."
-            )
+            logger.info(f"Purga normativa completada: {purgadas_count} archivos eliminados conservando sello SHA-256.")
         return purgadas_count
     except Exception as e:
         session.rollback()

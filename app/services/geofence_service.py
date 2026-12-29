@@ -66,9 +66,7 @@ def validate_point_against_specs(lat: float, lon: float, alt_m: float, specs: li
         return
     if any(point_inside_geofence(lat, lon, alt_m, fence) for fence in specs):
         return
-    raise ValueError(
-        f"Violación de geocerca: el punto ({lat}, {lon}, {alt_m}m) está fuera de las zonas autorizadas."
-    )
+    raise ValueError(f"Violación de geocerca: el punto ({lat}, {lon}, {alt_m}m) está fuera de las zonas autorizadas.")
 
 
 def get_active_geofence_specs(db: Session) -> list[GeofenceSpec]:
@@ -115,9 +113,7 @@ def evaluate_route_against_zones(db: Session, waypoints: list) -> tuple[str | No
         return None, []
 
     ruta_geom = (
-        Point(coords[0][0], coords[0][1])
-        if len(coords) == 1
-        else LineString([(lon, lat) for lon, lat, _alt in coords])
+        Point(coords[0][0], coords[0][1]) if len(coords) == 1 else LineString([(lon, lat) for lon, lat, _alt in coords])
     )
 
     warnings: list[str] = []
@@ -131,9 +127,7 @@ def evaluate_route_against_zones(db: Session, waypoints: list) -> tuple[str | No
             # Tope de altura: solo bloquea puntos dentro del polígono volando a
             # altitud <= altitud_max_m (pasar por encima de la estructura es válido).
             for lon, lat, alt in coords:
-                if (alt is None or alt <= zona.altitud_max_m) and poligono_exclusion.covers(
-                    Point(lon, lat)
-                ):
+                if (alt is None or alt <= zona.altitud_max_m) and poligono_exclusion.covers(Point(lon, lat)):
                     return (
                         f"La trayectoria invade la zona restringida '{zona.nombre}' "
                         f"por debajo de su tope de {zona.altitud_max_m} m.",

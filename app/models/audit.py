@@ -13,8 +13,8 @@ class Auditoria(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     usuario_id: Mapped[int | None] = mapped_column(Integer, ForeignKey("usuarios.id"), nullable=True)
-    accion: Mapped[str] = mapped_column(String(50), nullable=False)        # Ej. CREAR_MISION, CONSULTAR_GRABACION
-    recurso: Mapped[str] = mapped_column(String(100), nullable=False)      # Ej. /api/v1/missions/12
+    accion: Mapped[str] = mapped_column(String(50), nullable=False)  # Ej. CREAR_MISION, CONSULTAR_GRABACION
+    recurso: Mapped[str] = mapped_column(String(100), nullable=False)  # Ej. /api/v1/missions/12
     detalle: Mapped[str | None] = mapped_column(Text, nullable=True)
     ip_origen: Mapped[str | None] = mapped_column(String(45), nullable=True)
     timestamp: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)
@@ -50,9 +50,7 @@ def _seal_audit_record(mapper, connection, target: Auditoria):
     """Sella cada inserción encadenándola al hash del registro anterior."""
     if target.timestamp is None:
         target.timestamp = datetime.utcnow()
-    prev = connection.execute(
-        select(Auditoria.hash_sha256).order_by(Auditoria.id.desc()).limit(1)
-    ).scalar()
+    prev = connection.execute(select(Auditoria.hash_sha256).order_by(Auditoria.id.desc()).limit(1)).scalar()
     target.prev_hash = prev
     target.hash_sha256 = compute_audit_hash(
         prev,

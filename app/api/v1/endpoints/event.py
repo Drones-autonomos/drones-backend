@@ -58,9 +58,7 @@ def list_events(
     "/{id}",
     response_model=EventoDetailResponse,
     summary="Obtener detalle de un evento",
-    description=(
-        "Retorna el detalle completo de un evento junto con sus detecciones y enlaces a evidencias."
-    ),
+    description=("Retorna el detalle completo de un evento junto con sus detecciones y enlaces a evidencias."),
 )
 def get_event(
     id: int,

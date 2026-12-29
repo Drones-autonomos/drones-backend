@@ -142,11 +142,7 @@ class ChargingBaseService:
             try:
                 changed = False
                 for st in self._stations.values():
-                    row = (
-                        db.query(EstacionCarga)
-                        .filter(EstacionCarga.codigo == st.codigo)
-                        .first()
-                    )
+                    row = db.query(EstacionCarga).filter(EstacionCarga.codigo == st.codigo).first()
                     if row is None:
                         db.add(_row_from_station(st))
                         changed = True
@@ -167,11 +163,7 @@ class ChargingBaseService:
         if db is None:
             return
         try:
-            row = (
-                db.query(EstacionCarga)
-                .filter(EstacionCarga.codigo == st.codigo)
-                .first()
-            )
+            row = db.query(EstacionCarga).filter(EstacionCarga.codigo == st.codigo).first()
             if row is None:
                 row = _row_from_station(st)
                 db.add(row)
@@ -214,9 +206,7 @@ class ChargingBaseService:
             "bateria_porcentaje": st.bateria_porcentaje,
             "ciclos_completados": st.ciclos_completados,
             "distancia_home_m": st.distancia_m,
-            "ultimo_acoplamiento_at": (
-                st.ultimo_acoplamiento_at.isoformat() if st.ultimo_acoplamiento_at else None
-            ),
+            "ultimo_acoplamiento_at": (st.ultimo_acoplamiento_at.isoformat() if st.ultimo_acoplamiento_at else None),
         }
 
     def station_coords(self, station_id: str | None, db: Session | None = None) -> dict:
@@ -224,10 +214,7 @@ class ChargingBaseService:
         with self._lock:
             self._hydrate(db)
             st = self._station(station_id)
-            same_as_home = (
-                haversine_distance_m(st.lat, st.lon, self.home_lat, self.home_lon)
-                <= st.dock_radius_m
-            )
+            same_as_home = haversine_distance_m(st.lat, st.lon, self.home_lat, self.home_lon) <= st.dock_radius_m
             return {
                 "station_id": st.station_id,
                 "codigo": st.codigo,
@@ -274,9 +261,7 @@ class ChargingBaseService:
             dist_m = round(haversine_distance_m(float(loc.lat), float(loc.lon), st.lat, st.lon), 3)
             st.distancia_m = dist_m
             if dist_m > st.dock_radius_m:
-                raise RuntimeError(
-                    f"Fuera de la base de carga {st.codigo} ({dist_m:.2f} m > {st.dock_radius_m:.2f} m)"
-                )
+                raise RuntimeError(f"Fuera de la base de carga {st.codigo} ({dist_m:.2f} m > {st.dock_radius_m:.2f} m)")
 
             battery = getattr(drone.vehicle, "battery", None)
             current = getattr(battery, "level", None)

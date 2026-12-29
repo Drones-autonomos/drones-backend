@@ -48,9 +48,7 @@ def _normalize_dias(value):
         if not code:
             continue
         if code not in DIAS_SEMANA_VALIDOS:
-            raise ValueError(
-                f"Día de semana inválido: '{dia}'. Usa {sorted(DIAS_SEMANA_VALIDOS)}."
-            )
+            raise ValueError(f"Día de semana inválido: '{dia}'. Usa {sorted(DIAS_SEMANA_VALIDOS)}.")
         if code not in normalized:
             normalized.append(code)
     return normalized or None

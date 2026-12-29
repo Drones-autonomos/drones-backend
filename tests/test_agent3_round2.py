@@ -119,12 +119,9 @@ def test_finish_finalizada_sella_bitacora(mission_svc, db):
         [
             TelemetriaVuelo(mision_id=mision_id, altitud_metros=12.0, bateria_porcentaje=88.0),
             TelemetriaVuelo(mision_id=mision_id, altitud_metros=31.5, bateria_porcentaje=64.0),
-            Deteccion(vuelo_id=mision_id, tipo="PERSONA", nivel_confianza=0.9,
-                      latitud=20.7044, longitud=-100.4434),
-            Deteccion(vuelo_id=mision_id, tipo="PERSONA", nivel_confianza=0.7,
-                      latitud=20.7046, longitud=-100.4433),
-            Deteccion(vuelo_id=mision_id, tipo="HUMO", nivel_confianza=0.5,
-                      latitud=20.7047, longitud=-100.4432),
+            Deteccion(vuelo_id=mision_id, tipo="PERSONA", nivel_confianza=0.9, latitud=20.7044, longitud=-100.4434),
+            Deteccion(vuelo_id=mision_id, tipo="PERSONA", nivel_confianza=0.7, latitud=20.7046, longitud=-100.4433),
+            Deteccion(vuelo_id=mision_id, tipo="HUMO", nivel_confianza=0.5, latitud=20.7047, longitud=-100.4432),
         ]
     )
     db.commit()
@@ -152,9 +149,7 @@ def test_finish_finalizada_sella_bitacora(mission_svc, db):
 
 def test_finish_fallida_sella_bitacora_con_error(mission_svc, db):
     mision_id = mission_svc.create(estado="EN_CURSO", vehiculo_activo=1)
-    mission_svc.service._finish(
-        mision_id, "FALLIDA", "Pérdida de enlace en waypoint 3", grounded=True
-    )
+    mission_svc.service._finish(mision_id, "FALLIDA", "Pérdida de enlace en waypoint 3", grounded=True)
     log = db.query(BitacoraVuelo).filter(BitacoraVuelo.vuelo_id == mision_id).one()
     assert log.estado_final == "FALLIDA"
     assert "Pérdida de enlace" in log.incidentes
@@ -163,9 +158,7 @@ def test_finish_fallida_sella_bitacora_con_error(mission_svc, db):
 def test_finish_cancelada_sella_bitacora(mission_svc, db):
     mision_id = mission_svc.create(estado="EN_CURSO", vehiculo_activo=1)
     mission_svc.service._finish(mision_id, "CANCELADA", grounded=True)
-    assert (
-        db.query(BitacoraVuelo).filter(BitacoraVuelo.vuelo_id == mision_id).count() == 1
-    )
+    assert db.query(BitacoraVuelo).filter(BitacoraVuelo.vuelo_id == mision_id).count() == 1
 
 
 def test_bitacora_es_inmutable(mission_svc, db):
@@ -208,11 +201,7 @@ def test_recurrencia_no_programa_en_el_pasado(mission_svc, db):
     )
     mission_svc.service._finish(mision_id, "FINALIZADA", grounded=True)
 
-    clon = (
-        db.query(Mision)
-        .filter(Mision.id != mision_id, Mision.estado == "PROGRAMADA")
-        .one()
-    )
+    clon = db.query(Mision).filter(Mision.id != mision_id, Mision.estado == "PROGRAMADA").one()
     assert clon.horario_inicio_programado > datetime.now()
     assert clon.horario_inicio_programado.weekday() == 2  # miércoles
     assert clon.horario_inicio_programado.time() == base.time()
@@ -230,12 +219,7 @@ def test_recurrencia_tambien_tras_fallida(mission_svc, db):
         vehiculo_activo=1,
     )
     mission_svc.service._finish(mision_id, "FALLIDA", "Sin enlace", grounded=True)
-    assert (
-        db.query(Mision)
-        .filter(Mision.id != mision_id, Mision.estado == "PROGRAMADA")
-        .count()
-        == 1
-    )
+    assert db.query(Mision).filter(Mision.id != mision_id, Mision.estado == "PROGRAMADA").count() == 1
 
 
 def test_cancelada_no_clona_recurrencia(mission_svc, db):
@@ -249,12 +233,7 @@ def test_cancelada_no_clona_recurrencia(mission_svc, db):
         vehiculo_activo=1,
     )
     mission_svc.service._finish(mision_id, "CANCELADA", grounded=True)
-    assert (
-        db.query(Mision)
-        .filter(Mision.id != mision_id, Mision.estado == "PROGRAMADA")
-        .count()
-        == 0
-    )
+    assert db.query(Mision).filter(Mision.id != mision_id, Mision.estado == "PROGRAMADA").count() == 0
 
 
 # ---------------------------------------------------------------------------
@@ -265,9 +244,7 @@ def test_cancelada_no_clona_recurrencia(mission_svc, db):
 def test_start_preset_guardia_crea_e_inicia(client, guardia_token, db, monkeypatch):
     """GUARDIA puede lanzar un preset: la misión se persiste con sus waypoints
     y la acción queda auditada antes del arranque."""
-    monkeypatch.setattr(
-        missions_endpoint, "validate_operating_window", lambda *_a, **_k: None
-    )
+    monkeypatch.setattr(missions_endpoint, "validate_operating_window", lambda *_a, **_k: None)
     service = _injected_service()
     started = {}
 
@@ -281,9 +258,7 @@ def test_start_preset_guardia_crea_e_inicia(client, guardia_token, db, monkeypat
 
     monkeypatch.setattr(service, "start", fake_start)
 
-    res = client.post(
-        "/api/v1/missions/start-preset/clasica", headers=_headers(guardia_token)
-    )
+    res = client.post("/api/v1/missions/start-preset/clasica", headers=_headers(guardia_token))
     assert res.status_code == 202, res.text
     data = res.json()
     assert data["estado"] == "EN_CURSO"
@@ -300,12 +275,8 @@ def test_start_preset_guardia_crea_e_inicia(client, guardia_token, db, monkeypat
 
 
 def test_start_preset_desconocido_404(client, admin_token, db, monkeypatch):
-    monkeypatch.setattr(
-        missions_endpoint, "validate_operating_window", lambda *_a, **_k: None
-    )
-    res = client.post(
-        "/api/v1/missions/start-preset/no-existe", headers=_headers(admin_token)
-    )
+    monkeypatch.setattr(missions_endpoint, "validate_operating_window", lambda *_a, **_k: None)
+    res = client.post("/api/v1/missions/start-preset/no-existe", headers=_headers(admin_token))
     assert res.status_code == 404
     # No se persistió misión fantasma.
     assert db.query(Mision).count() == 0
@@ -314,9 +285,7 @@ def test_start_preset_desconocido_404(client, admin_token, db, monkeypatch):
 def test_start_preset_bloqueado_por_zona_exclusion(client, guardia_token, db, monkeypatch):
     """Un preset cuya trayectoria cruza una zona restringida se rechaza 400 y
     no persiste la misión."""
-    monkeypatch.setattr(
-        missions_endpoint, "validate_operating_window", lambda *_a, **_k: None
-    )
+    monkeypatch.setattr(missions_endpoint, "validate_operating_window", lambda *_a, **_k: None)
     # Rectángulo que cubre todo el campus FI (los presets operan dentro).
     db.add(
         ZonaExclusion(
@@ -330,9 +299,7 @@ def test_start_preset_bloqueado_por_zona_exclusion(client, guardia_token, db, mo
         )
     )
     db.commit()
-    res = client.post(
-        "/api/v1/missions/start-preset/clasica", headers=_headers(guardia_token)
-    )
+    res = client.post("/api/v1/missions/start-preset/clasica", headers=_headers(guardia_token))
     assert res.status_code == 400
     assert "Campus cerrado" in res.json()["detail"]
     assert db.query(Mision).count() == 0
@@ -345,9 +312,7 @@ def test_start_preset_fuera_de_ventana_422(client, guardia_token, monkeypatch):
         raise ValueError("Fuera de la ventana operativa 06:00-23:00")
 
     monkeypatch.setattr(missions_endpoint, "validate_operating_window", _rechaza)
-    res = client.post(
-        "/api/v1/missions/start-preset/interior", headers=_headers(guardia_token)
-    )
+    res = client.post("/api/v1/missions/start-preset/interior", headers=_headers(guardia_token))
     assert res.status_code == 422
 
 
@@ -519,9 +484,7 @@ def _validate_route(client, token, waypoints):
 
 def test_validate_route_sin_geocercas_valida(client, guardia_token):
     """Sin geocercas ni zonas activas, cualquier trayectoria es válida."""
-    res = _validate_route(
-        client, guardia_token, [{"latitud": 20.0, "longitud": -100.0, "altitud_metros": 20.0}]
-    )
+    res = _validate_route(client, guardia_token, [{"latitud": 20.0, "longitud": -100.0, "altitud_metros": 20.0}])
     assert res.status_code == 200
     body = res.json()
     assert body["valid"] is True and body["violations"] == []

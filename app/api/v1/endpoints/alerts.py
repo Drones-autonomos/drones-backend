@@ -32,8 +32,7 @@ def list_alerts(
     tipo: str | None = Query(
         None,
         description=(
-            "Filtrar por tipo de evento "
-            "(HUMO, INTRUSO, HUMO_DETECTADO, PERSONA_NOCTURNA, PERSONA_ZONA_RESTRINGIDA)"
+            "Filtrar por tipo de evento (HUMO, INTRUSO, HUMO_DETECTADO, PERSONA_NOCTURNA, PERSONA_ZONA_RESTRINGIDA)"
         ),
     ),
     include_dismissed: bool = Query(False, description="Incluir alertas descartadas por el usuario actual"),
