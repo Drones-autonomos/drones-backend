@@ -42,9 +42,7 @@ def flying_vehicle(fake_dronekit):
         battery=SimpleNamespace(level=75, voltage=15.8),
         gps_0=SimpleNamespace(fix_type=3, satellites_visible=12),
         parameters={"FS_GCS_ENABLE": 1},
-        location=SimpleNamespace(
-            global_relative_frame=SimpleNamespace(lat=20.70428, lon=-100.44358, alt=25.0)
-        ),
+        location=SimpleNamespace(global_relative_frame=SimpleNamespace(lat=20.70428, lon=-100.44358, alt=25.0)),
         attitude=SimpleNamespace(pitch=0.1, roll=0.0, yaw=1.0),
         groundspeed=4.2,
         heading=90,
@@ -63,9 +61,7 @@ def grounded_vehicle(fake_dronekit):
         armed=False,
         last_heartbeat=0.1,
         battery=SimpleNamespace(level=40, voltage=14.9),
-        location=SimpleNamespace(
-            global_relative_frame=SimpleNamespace(lat=20.705145, lon=-100.444093, alt=0.1)
-        ),
+        location=SimpleNamespace(global_relative_frame=SimpleNamespace(lat=20.705145, lon=-100.444093, alt=0.1)),
     )
     yield drone_service.vehicle
     drone_service.vehicle = original
@@ -380,9 +376,7 @@ def test_dock_rejects_when_far_from_station(client, admin_token, grounded_vehicl
         is_grounded=lambda: True,
         vehicle=SimpleNamespace(
             battery=SimpleNamespace(level=50),
-            location=SimpleNamespace(
-                global_relative_frame=SimpleNamespace(lat=20.71, lon=-100.44, alt=0.0)
-            ),
+            location=SimpleNamespace(global_relative_frame=SimpleNamespace(lat=20.71, lon=-100.44, alt=0.0)),
         ),
     )
     with pytest.raises(RuntimeError, match="base de carga"):

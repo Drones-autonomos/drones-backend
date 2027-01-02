@@ -39,6 +39,7 @@ class TakeoffRequest(BaseModel):
 class ConnectRequest(BaseModel):
     connection_string: str = "127.0.0.1:14550"
 
+
 @router.post(
     "/connection-event",
     status_code=status.HTTP_201_CREATED,
@@ -72,8 +73,7 @@ async def register_connection_event(
                 vuelo_valido_id = mision_existe.id
 
         descripcion_incidente = (
-            f"Pérdida de enlace detectada. Retorno automático (RTL) activado. "
-            f"{evento.detalle or ''}".strip()
+            f"Pérdida de enlace detectada. Retorno automático (RTL) activado. {evento.detalle or ''}".strip()
         )
         nuevo_registro_bitacora = BitacoraVuelo(
             vuelo_id=vuelo_valido_id,
@@ -110,6 +110,7 @@ async def register_connection_event(
         "registrado_en_bitacora": bitacora_registrada,
     }
 
+
 @router.get(
     "/connection-status",
     summary="Consultar estado actual de enlace del dron",
@@ -123,15 +124,12 @@ def get_connection_status(_user: Usuario = Depends(deps.require_guard_or_admin))
     else:
         heartbeat = getattr(vehicle, "last_heartbeat", None)
         ESTADO_CONEXION_DRON["estado"] = (
-            "ONLINE"
-            if heartbeat is not None and math.isfinite(heartbeat) and heartbeat <= 5
-            else "WEAK_SIGNAL"
+            "ONLINE" if heartbeat is not None and math.isfinite(heartbeat) and heartbeat <= 5 else "WEAK_SIGNAL"
         )
-        ESTADO_CONEXION_DRON["bateria_porcentaje"] = getattr(
-            getattr(vehicle, "battery", None), "level", None
-        )
+        ESTADO_CONEXION_DRON["bateria_porcentaje"] = getattr(getattr(vehicle, "battery", None), "level", None)
     ESTADO_CONEXION_DRON["ultima_actualizacion"] = datetime.utcnow().isoformat()
     return ESTADO_CONEXION_DRON
+
 
 @router.post("/connect")
 def connect_drone(

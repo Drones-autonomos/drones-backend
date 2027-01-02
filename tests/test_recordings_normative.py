@@ -1,4 +1,5 @@
 from fastapi import status
+
 from app.core.security_crypto import decrypt_file_data, encrypt_file_data
 
 
@@ -31,6 +32,7 @@ def test_normative_rejection_altitude_exceeded(client, admin_token):
 def test_normative_rejection_out_of_hours(client, admin_token):
     """Verifica rechazo HTTP 422 si el vuelo está fuera de la ventana operativa (RNF-02)."""
     from app.core.normative import get_normative_config
+
     config_actual = get_normative_config()
     original_apertura = config_actual.hora_apertura
     original_cierre = config_actual.hora_cierre

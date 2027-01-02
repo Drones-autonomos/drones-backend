@@ -13,7 +13,7 @@ def test_charging_base_dock_and_recharge_cycle(client, admin_token, guardia_toke
             last_heartbeat=0.1,
             armed=False,
             battery=SimpleNamespace(level=35, voltage=14.4),
-            location=SimpleNamespace(global_relative_frame=SimpleNamespace(lat=20.70428, lon=-100.44358, alt=0.05)),
+            location=SimpleNamespace(global_relative_frame=SimpleNamespace(lat=20.705145, lon=-100.444093, alt=0.05)),
         )
         res = client.post(
             "/api/v1/drone/charging-base/dock-recharge",

@@ -54,6 +54,7 @@ def audit_action(accion: str):
             ip_origen=request.client.host if request.client else "unknown",
         )
         return current_user
+
     return _logger
 
 

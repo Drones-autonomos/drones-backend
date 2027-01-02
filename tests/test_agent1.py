@@ -17,7 +17,7 @@ from sqlalchemy import update
 from app.core.normative import get_normative_config, update_normative_config
 from app.models.audit import Auditoria
 from app.models.setting import AjustesOperativos
-from app.models.user import Rol, Usuario
+from app.models.user import Rol
 
 
 @pytest.fixture(autouse=True)
@@ -59,12 +59,7 @@ def test_login_expected_role_incorrecto_devuelve_403(client, admin_user):
 
 def test_login_rol_incorrecto_queda_auditado(client, db, admin_user):
     _login(client, admin_user.email, "Admin1234!", expected_role="GUARDIA")
-    reg = (
-        db.query(Auditoria)
-        .filter(Auditoria.accion == "LOGIN_ROL_INCORRECTO")
-        .order_by(Auditoria.id.desc())
-        .first()
-    )
+    reg = db.query(Auditoria).filter(Auditoria.accion == "LOGIN_ROL_INCORRECTO").order_by(Auditoria.id.desc()).first()
     assert reg is not None
     assert reg.usuario_id == admin_user.id
     assert reg.hash_sha256 is not None  # registro sellado por la cadena
@@ -73,12 +68,7 @@ def test_login_rol_incorrecto_queda_auditado(client, db, admin_user):
 def test_login_fallido_queda_auditado(client, db, admin_user):
     resp = _login(client, admin_user.email, "password-inventado")
     assert resp.status_code == 401
-    reg = (
-        db.query(Auditoria)
-        .filter(Auditoria.accion == "LOGIN_FALLIDO")
-        .order_by(Auditoria.id.desc())
-        .first()
-    )
+    reg = db.query(Auditoria).filter(Auditoria.accion == "LOGIN_FALLIDO").order_by(Auditoria.id.desc()).first()
     assert reg is not None
     assert admin_user.email in reg.detalle
 
@@ -443,11 +433,7 @@ def test_audit_chain_detecta_manipulacion(client, admin_token, db):
     # como lo haría alguien con acceso directo a la base de datos.
     reg = db.query(Auditoria).filter(Auditoria.hash_sha256.isnot(None)).order_by(Auditoria.id).first()
     assert reg is not None
-    db.execute(
-        update(Auditoria)
-        .where(Auditoria.id == reg.id)
-        .values(detalle="detalle alterado por un atacante")
-    )
+    db.execute(update(Auditoria).where(Auditoria.id == reg.id).values(detalle="detalle alterado por un atacante"))
     db.commit()
 
     resp = client.get("/api/v1/audit/export", headers=_auth(admin_token))

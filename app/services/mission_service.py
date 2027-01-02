@@ -183,9 +183,7 @@ class MissionService:
         referencia = max(base, datetime.now(UTC).replace(tzinfo=None))
         siguiente_fecha = None
         for delta in range(0, 8):
-            candidata = datetime.combine(
-                (referencia + timedelta(days=delta)).date(), base.time()
-            )
+            candidata = datetime.combine((referencia + timedelta(days=delta)).date(), base.time())
             if candidata > referencia and candidata.weekday() in targets:
                 siguiente_fecha = candidata
                 break
@@ -436,11 +434,7 @@ class MissionService:
         self.scheduler.start()
 
     def is_scheduler_running(self) -> bool:
-        return (
-            self.scheduler is not None
-            and self.scheduler.is_alive()
-            and not self.stop_event.is_set()
-        )
+        return self.scheduler is not None and self.scheduler.is_alive() and not self.stop_event.is_set()
 
     def set_scheduler_enabled(self, enabled: bool) -> dict:
         """Enciende/apaga el scheduler autónomo sin afectar una misión en curso."""
@@ -456,9 +450,7 @@ class MissionService:
 
     def scheduler_status(self) -> dict:
         with self.sessions() as db:
-            programmed = (
-                db.query(Mision).filter(Mision.estado == "PROGRAMADA").count()
-            )
+            programmed = db.query(Mision).filter(Mision.estado == "PROGRAMADA").count()
         return {
             "enabled": self.is_scheduler_running(),
             "running": self.is_scheduler_running(),

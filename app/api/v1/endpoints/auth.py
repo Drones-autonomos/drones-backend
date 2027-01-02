@@ -201,10 +201,7 @@ def login(credentials: UserLogin, request: Request, db: Session = Depends(deps.g
         )
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail=(
-                f"Esta cuenta pertenece al rol {real_role}. "
-                "Selecciona la tarjeta de acceso correspondiente."
-            ),
+            detail=(f"Esta cuenta pertenece al rol {real_role}. Selecciona la tarjeta de acceso correspondiente."),
         )
 
     _clear_login_failures(email)

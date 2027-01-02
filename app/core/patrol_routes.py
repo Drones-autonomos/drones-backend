@@ -130,8 +130,7 @@ RUTAS_METADATA = {
     "canchas": {
         "name": "Patrullaje Canchas",
         "description": (
-            "Sector sur y canchas: rodeo de zonas de interferencia, cancha "
-            "techada, campo de futbol y estacionamientos."
+            "Sector sur y canchas: rodeo de zonas de interferencia, cancha techada, campo de futbol y estacionamientos."
         ),
     },
 }

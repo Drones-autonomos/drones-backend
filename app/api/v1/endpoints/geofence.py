@@ -96,9 +96,7 @@ def update_geofence(
         setattr(row, field, value)
 
     if row.altitud_min_m > row.altitud_max_m:
-        raise HTTPException(
-            status_code=422, detail="altitud_min_m no puede ser mayor a altitud_max_m"
-        )
+        raise HTTPException(status_code=422, detail="altitud_min_m no puede ser mayor a altitud_max_m")
 
     db.commit()
     db.refresh(row)
@@ -183,9 +181,7 @@ def validate_route(
         try:
             validate_point_against_specs(wp.latitud, wp.longitud, wp.altitud_metros, specs)
         except ValueError as exc:
-            violations.append(
-                RouteViolation(tipo="geocerca", motivo=str(exc), waypoint_index=idx)
-            )
+            violations.append(RouteViolation(tipo="geocerca", motivo=str(exc), waypoint_index=idx))
     error_zona, warnings = evaluate_route_against_zones(db, body.waypoints)
     if error_zona:
         violations.append(RouteViolation(tipo="exclusion", motivo=error_zona))

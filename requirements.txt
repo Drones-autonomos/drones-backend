@@ -30,7 +30,8 @@ apscheduler>=3.10.0
 # =============================================================================
 # Visión / Geometría
 # =============================================================================
-opencv-python-headless>=4.9.0
+opencv-python-headless>=4.9.0,<5  # OpenCV 5 eliminó CascadeClassifier (difuminado de rostros)
+opencv-python>=4.9.0,<5  # la instala MAVProxy; debe coincidir con la versión headless
 shapely>=2.0.0
 
 # =============================================================================

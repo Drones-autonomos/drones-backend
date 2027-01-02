@@ -31,7 +31,6 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
 
-from unittest.mock import patch
 
 from app.api import deps
 from app.core.security import get_password_hash

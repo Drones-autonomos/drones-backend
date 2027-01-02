@@ -21,9 +21,7 @@ class AjustesOperativos(Base):
     critical_push_enabled: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     ai_sensitivity_id: Mapped[str] = mapped_column(String(10), default="95", nullable=False)
     retention_days: Mapped[int] = mapped_column(Integer, default=30, nullable=False)
-    transmission_quality_id: Mapped[str] = mapped_column(
-        String(20), default="fhd-60", nullable=False
-    )
+    transmission_quality_id: Mapped[str] = mapped_column(String(20), default="fhd-60", nullable=False)
     # Ventana operativa normativa persistida (fuente de verdad para
     # app.core.normative; se sincroniza a _current_config en cada GET/PUT).
     altitud_minima_m: Mapped[float] = mapped_column(Float, default=2.0, nullable=False)

@@ -44,17 +44,9 @@ class ZonaExclusionUpdate(BaseModel):
 
     @model_validator(mode="after")
     def validar_limites_rectangulo(self):
-        if (
-            self.lat_min is not None
-            and self.lat_max is not None
-            and self.lat_min >= self.lat_max
-        ):
+        if self.lat_min is not None and self.lat_max is not None and self.lat_min >= self.lat_max:
             raise ValueError("lat_min debe ser estrictamente menor que lat_max.")
-        if (
-            self.lon_min is not None
-            and self.lon_max is not None
-            and self.lon_min >= self.lon_max
-        ):
+        if self.lon_min is not None and self.lon_max is not None and self.lon_min >= self.lon_max:
             raise ValueError("lon_min debe ser estrictamente menor que lon_max.")
         return self
 
@@ -173,9 +165,7 @@ class RouteValidateRequest(BaseModel):
 class RouteViolation(BaseModel):
     tipo: Literal["geocerca", "exclusion", "advertencia"]
     motivo: str
-    waypoint_index: int | None = Field(
-        default=None, description="Índice 1-based del waypoint asociado, si aplica"
-    )
+    waypoint_index: int | None = Field(default=None, description="Índice 1-based del waypoint asociado, si aplica")
 
 
 class RouteValidateResponse(BaseModel):

@@ -117,26 +117,20 @@ def test_create_mission_with_extended_fields(client, admin_token):
 def test_schedule_utc_inside_local_window_accepted(client, admin_token):
     """Un timestamp con zona (toISOString del navegador) se evalúa en hora local.
     15:00Z = 09:00 en America/Mexico_City → dentro de la ventana."""
-    r = _create_mission(
-        client, admin_token, horario_inicio_programado="2026-10-01T15:00:00Z"
-    )
+    r = _create_mission(client, admin_token, horario_inicio_programado="2026-10-01T15:00:00Z")
     assert r.status_code == 201, r.text
 
 
 def test_schedule_utc_outside_local_window_rejected(client, admin_token):
     """10:30Z = 04:30 local → fuera de la ventana 06:00-23:00 → 422."""
-    r = _create_mission(
-        client, admin_token, horario_inicio_programado="2026-10-01T10:30:00Z"
-    )
+    r = _create_mission(client, admin_token, horario_inicio_programado="2026-10-01T10:30:00Z")
     assert r.status_code == 422
     assert "ventana operativa" in str(r.json()["detail"]).lower()
 
 
 def test_schedule_naive_inside_window_still_accepted(client, admin_token):
     """Los timestamps naive se siguen interpretando como hora local directa."""
-    r = _create_mission(
-        client, admin_token, horario_inicio_programado="2026-10-01T22:00:00"
-    )
+    r = _create_mission(client, admin_token, horario_inicio_programado="2026-10-01T22:00:00")
     assert r.status_code == 201, r.text
 
 
@@ -152,8 +146,7 @@ def test_update_mission_replaces_waypoints(client, admin_token, db):
     mision_id = r.json()["id"]
 
     nuevos = [
-        {"orden_waypoint": 1, "latitud": 20.7044, "longitud": -100.4436, "altitud_metros": 25.0,
-         "hover_segundos": 5.0},
+        {"orden_waypoint": 1, "latitud": 20.7044, "longitud": -100.4436, "altitud_metros": 25.0, "hover_segundos": 5.0},
         {"orden_waypoint": 2, "latitud": 20.7046, "longitud": -100.4434, "altitud_metros": 25.0},
         {"orden_waypoint": 3, "latitud": 20.7047, "longitud": -100.4433, "altitud_metros": 25.0},
     ]
@@ -539,9 +532,7 @@ def mission_exec(db, admin_user):
         db.expire_all()
         return db.get(Mision, mision_id)
 
-    return SimpleNamespace(
-        service=service, drone=drone, create=create, read=read, admin_id=admin_user.id
-    )
+    return SimpleNamespace(service=service, drone=drone, create=create, read=read, admin_id=admin_user.id)
 
 
 def test_start_records_ejecutado_por(mission_exec):
@@ -610,8 +601,7 @@ def test_finished_recurrent_mission_clones_next_run(mission_exec, db):
     }
     mission = Mision(**fields)
     mission.waypoints = [
-        Ruta(orden_waypoint=1, latitud=20.7043, longitud=-100.4435, altitud_metros=15.0,
-             hover_segundos=8.0),
+        Ruta(orden_waypoint=1, latitud=20.7043, longitud=-100.4435, altitud_metros=15.0, hover_segundos=8.0),
         Ruta(orden_waypoint=2, latitud=20.7048, longitud=-100.4432, altitud_metros=15.0),
     ]
     db.add(mission)
@@ -623,11 +613,7 @@ def test_finished_recurrent_mission_clones_next_run(mission_exec, db):
     assert mission_exec.read(mision_id).estado == "FINALIZADA"
 
     db.expire_all()
-    clon = (
-        db.query(Mision)
-        .filter(Mision.id != mision_id, Mision.estado == "PROGRAMADA")
-        .first()
-    )
+    clon = db.query(Mision).filter(Mision.id != mision_id, Mision.estado == "PROGRAMADA").first()
     assert clon is not None
     assert clon.nombre == "Patrulla semanal"
     assert clon.es_recurrente is True

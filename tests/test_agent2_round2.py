@@ -42,9 +42,7 @@ def flying_vehicle(fake_dronekit):
         battery=SimpleNamespace(level=75, voltage=15.8),
         gps_0=SimpleNamespace(fix_type=3, satellites_visible=12),
         parameters={"FS_GCS_ENABLE": 1},
-        location=SimpleNamespace(
-            global_relative_frame=SimpleNamespace(lat=20.70428, lon=-100.44358, alt=25.0)
-        ),
+        location=SimpleNamespace(global_relative_frame=SimpleNamespace(lat=20.70428, lon=-100.44358, alt=25.0)),
         attitude=SimpleNamespace(pitch=0.1, roll=0.0, yaw=1.0),
         groundspeed=4.2,
         heading=90,
@@ -63,9 +61,7 @@ def grounded_vehicle(fake_dronekit):
         armed=False,
         last_heartbeat=0.1,
         battery=SimpleNamespace(level=40, voltage=14.9),
-        location=SimpleNamespace(
-            global_relative_frame=SimpleNamespace(lat=20.705145, lon=-100.444093, alt=0.1)
-        ),
+        location=SimpleNamespace(global_relative_frame=SimpleNamespace(lat=20.705145, lon=-100.444093, alt=0.1)),
     )
     yield drone_service.vehicle
     drone_service.vehicle = original
@@ -106,11 +102,7 @@ def test_charging_endpoints_persist_dock_cycle(client, admin_token, db, grounded
     assert res.status_code == 200
     assert res.json()["estado"] == "CHARGED"
 
-    row = (
-        db.query(EstacionCarga)
-        .filter(EstacionCarga.codigo == "HELIPUERTO_SUR")
-        .first()
-    )
+    row = db.query(EstacionCarga).filter(EstacionCarga.codigo == "HELIPUERTO_SUR").first()
     assert row is not None
     assert row.estado == "CHARGED"
     assert row.bateria_porcentaje == 100
@@ -202,19 +194,13 @@ def test_emergency_stop_always_lands_with_active_mission(
     assert drone_service.vehicle.mode.name == "LAND"
 
     bitacora = (
-        db.query(BitacoraVuelo)
-        .filter(BitacoraVuelo.vuelo_id == mission.id)
-        .order_by(BitacoraVuelo.id.desc())
-        .first()
+        db.query(BitacoraVuelo).filter(BitacoraVuelo.vuelo_id == mission.id).order_by(BitacoraVuelo.id.desc()).first()
     )
     assert bitacora is not None
     assert bitacora.estado_final == "PARADA_EMERGENCIA"
 
     audit = (
-        db.query(Auditoria)
-        .filter(Auditoria.accion == "PARADA_EMERGENCIA_LAND")
-        .order_by(Auditoria.id.desc())
-        .first()
+        db.query(Auditoria).filter(Auditoria.accion == "PARADA_EMERGENCIA_LAND").order_by(Auditoria.id.desc()).first()
     )
     assert audit is not None
     assert audit.usuario_id == admin_user.id

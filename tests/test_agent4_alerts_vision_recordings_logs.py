@@ -141,9 +141,7 @@ def test_event_dispatch_and_resolution_workflow(client, db, guardia_token, guard
     assert "RESOLVER_EVENTO" in acciones
 
 
-def test_face_blur_evidence_capture_and_detection_frame_serving(
-    client, guardia_token, tmp_path: Path, monkeypatch
-):
+def test_face_blur_evidence_capture_and_detection_frame_serving(client, guardia_token, tmp_path: Path, monkeypatch):
     """Difuminado de rostros, POST /video/capture-evidence autenticado y GET /detections/{id}/frame sin 404."""
     from app.api.v1.endpoints import video as video_ep
 

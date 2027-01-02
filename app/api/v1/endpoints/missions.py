@@ -85,7 +85,6 @@ def create_mission(
                 detail=error_geofence,
             )
 
-
     db.add(nueva_mision)
     db.flush()  # Genera el ID de la misión sin hacer commit aún
 
@@ -172,9 +171,7 @@ def start_preset_mission(
     try:
         validate_operating_window(datetime.now(OPERATING_TZ).replace(tzinfo=None))
     except ValueError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)
-        ) from exc
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)) from exc
 
     waypoints = [
         WaypointBase(
@@ -189,9 +186,7 @@ def start_preset_mission(
     try:
         validate_waypoints_in_db(db, waypoints)
     except ValueError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)
-        ) from exc
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)) from exc
     error_zona = validate_waypoints_against_geofences(db, waypoints)
     if error_zona:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=error_zona)
@@ -301,9 +296,7 @@ def update_mission(
     # La evitación efectiva combina el payload con el valor persistido:
     # solo se revalidan exclusiones cuando queda activa (paridad con POST /).
     effective_evitacion = (
-        mission_in.evitacion_exclusion
-        if mission_in.evitacion_exclusion is not None
-        else mision.evitacion_exclusion
+        mission_in.evitacion_exclusion if mission_in.evitacion_exclusion is not None else mision.evitacion_exclusion
     )
 
     if "waypoints" in update_data and update_data["waypoints"] is not None:
@@ -311,15 +304,11 @@ def update_mission(
         try:
             validate_waypoints_in_db(db, waypoints)
         except ValueError as exc:
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)
-            ) from exc
+            raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)) from exc
         if effective_evitacion:
             error_geofence = validate_waypoints_against_geofences(db, waypoints)
             if error_geofence:
-                raise HTTPException(
-                    status_code=status.HTTP_400_BAD_REQUEST, detail=error_geofence
-                )
+                raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=error_geofence)
         for row in list(mision.waypoints):
             db.delete(row)
         db.flush()
@@ -365,9 +354,7 @@ def delete_mission(
             status_code=status.HTTP_409_CONFLICT,
             detail="La misión tiene una reserva de vuelo activa.",
         )
-    tiene_bitacora = (
-        db.query(BitacoraVuelo).filter(BitacoraVuelo.vuelo_id == id).first() is not None
-    )
+    tiene_bitacora = db.query(BitacoraVuelo).filter(BitacoraVuelo.vuelo_id == id).first() is not None
     if tiene_bitacora:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
